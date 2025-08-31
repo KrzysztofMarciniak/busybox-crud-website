@@ -9,6 +9,7 @@ Cache-Control: max-age=300
 <html>
 <head>
   <title>$PAGE_TITLE</title>
+  <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
   <header>

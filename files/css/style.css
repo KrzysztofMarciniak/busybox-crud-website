@@ -1,0 +1,55 @@
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  margin: 0;
+  padding: 0;
+}
+
+.nav {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  position: relative;
+}
+
+.nav a {
+  display: inline-block;
+  padding: 0.35rem 0.6rem;
+  text-decoration: none;
+  color: inherit;
+  position: relative;
+}
+
+.nav a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 0;
+  height: 2px;
+  background: currentColor;
+  transition: width 0.25s ease;
+}
+
+.nav a:hover::after,
+.nav a:focus::after {
+  width: 100%;
+}
+
+.nav .active::after {
+  width: 100%;
+}
+
+/* Optional: responsive tweaks */
+@media (max-width: 420px) {
+  .nav {
+    gap: 0.5rem;
+  }
+  .nav a {
+    padding: 0.3rem 0.45rem;
+  }
+}
+
