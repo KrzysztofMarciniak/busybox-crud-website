@@ -11,13 +11,12 @@ THEME="dark"
 [ -n "$HTTP_COOKIE" ] && echo "$HTTP_COOKIE" | grep -q 'theme=light' && THEME="light"
 
 if [ "$THEME" = "dark" ]; then
-  THEME_LETTER="D"
+  THEME_LETTER="d"
 else
-  THEME_LETTER="L"
+  THEME_LETTER="l"
 fi
 
 cat <<HTML
-  <!-- Theme toggle -->
   <form action="/cgi-bin/theme.sh" method="post" style="position:absolute; top:0; right:0;">
     <button  class="theme-toggle" type="submit">
       $THEME_LETTER
