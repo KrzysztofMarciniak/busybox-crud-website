@@ -7,4 +7,5 @@ THEME="dark"
 
 # Send headers including redirect
 echo "Set-Cookie: theme=$THEME; Path=/; Max-Age=31536000"
+echo "Location: /"
 echo
