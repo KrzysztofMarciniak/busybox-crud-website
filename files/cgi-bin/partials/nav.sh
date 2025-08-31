@@ -7,7 +7,6 @@ is() {
 }
 
 THEME="dark"
-
 [ -n "$HTTP_COOKIE" ] && echo "$HTTP_COOKIE" | grep -q 'theme=light' && THEME="light"
 
 if [ "$THEME" = "dark" ]; then
@@ -18,18 +17,17 @@ fi
 
 cat <<HTML
   <form action="/cgi-bin/theme.sh" method="post" style="position:absolute; top:0; right:0;">
-    <button  class="theme-toggle" type="submit">
+    <button class="theme-toggle" type="submit" aria-label="Toggle theme">
       $THEME_LETTER
     </button>
   </form>
-<nav aria-label="Main navigation" style="position:relative;">
+<nav role="navigation" aria-label="Main site navigation" style="position:relative;">
   <ul class="nav" role="menubar">
     <li role="none"><a role="menuitem" href="/"$(is /)>Home</a></li>
     <li role="none"><a role="menuitem" href="/projects"$(is /projects)>Projects</a></li>
     <li role="none"><a role="menuitem" href="/blog"$(is /blog)>Blog</a></li>
     <li role="none"><a role="menuitem" href="/contact"$(is /contact)>Contact</a></li>
   </ul>
-
 </nav>
 HTML
 

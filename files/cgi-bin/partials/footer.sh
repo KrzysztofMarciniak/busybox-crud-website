@@ -1,7 +1,7 @@
 #!/bin/sh
 
 cat <<HTML
-<footer>
+<footer role="contentinfo" aria-label="Site footer">
   <p>
     powered by
     <a href="https://www.alpinelinux.org/">alpine linux</a>,
