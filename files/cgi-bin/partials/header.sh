@@ -6,6 +6,9 @@ if [ -n "$HTTP_COOKIE" ]; then
     echo "$HTTP_COOKIE" | grep -q 'theme=light' && THEME="light"
 fi
 
+echo "Content-Type: text/html"
+echo
+
 cat <<HTML
 <!DOCTYPE html>
 <html lang="en">

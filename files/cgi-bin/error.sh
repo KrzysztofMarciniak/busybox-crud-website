@@ -1,6 +1,4 @@
 #!/bin/sh
-echo "Content-type: text/html"
-echo
 
 # Source partials
 . /var/www/localhost/htdocs/cgi-bin/partials/header.sh
