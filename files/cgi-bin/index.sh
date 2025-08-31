@@ -9,8 +9,6 @@ ACTIVE="/" . /var/www/localhost/htdocs/cgi-bin/partials/nav.sh
 cat <<EOF
 <main>
   <p>Hello from the main content!</p>
-  <p>Server time: $(date)</p>
-  <p>Your IP: $REMOTE_ADDR</p>
 </main>
 EOF
 

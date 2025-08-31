@@ -7,6 +7,7 @@ if [ -n "$HTTP_COOKIE" ]; then
 fi
 
 echo "Content-Type: text/html"
+echo "Cache-Control: max-age=3600" # 1 h user cache.
 echo
 
 cat <<HTML
