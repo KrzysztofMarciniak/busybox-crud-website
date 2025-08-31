@@ -5,7 +5,7 @@ The website was created with the **UNIX philosophy** in mind. Built on BusyBox�
 
 
 ## Features
-- **No JavaScript Required**
+- **Accessible, high-contrast, lightning-fast, fully functional without JavaScript, and licensed under the AGPL.**
 - **BusyBox / ash** – with CGI allows for simple, fast, and powerful development stack.
 - **Lighttpd** – a fast, efficient web server that minimizes overhead and maximizes performance.
 - **iptables** – firewall protection and rate limiting to secure the server against abuse.
