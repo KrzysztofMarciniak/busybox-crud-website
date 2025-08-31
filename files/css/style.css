@@ -2,6 +2,10 @@ body {
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   margin: 0;
   padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;   /* centers horizontally */
+  justify-content: flex-start; /* top alignment, change to center if you want vertical center */
 }
 
 .nav {
@@ -10,9 +14,10 @@ body {
   align-items: center;
   flex-wrap: wrap;
   padding: 0;
-  margin: 0;
+  margin: 1rem 0;       /* optional spacing from top */
   list-style: none;
   position: relative;
+  justify-content: center; /* centers nav items horizontally */
 }
 
 .nav a {
