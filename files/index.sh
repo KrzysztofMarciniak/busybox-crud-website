@@ -1,7 +1,7 @@
 #!/bin/sh
 
 # Include header
-. /var/www/localhost/htdocs/cgi-bin/header.sh
+. /var/www/localhost/htdocs/cgi-bin/partials/header.sh
 
 # Main content
 cat <<EOF
@@ -13,5 +13,5 @@ cat <<EOF
 EOF
 
 # Include footer
-. /var/www/localhost/htdocs/cgi-bin/footer.sh
+. /var/www/localhost/htdocs/cgi-bin/partials/footer.sh
 
