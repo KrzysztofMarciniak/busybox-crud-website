@@ -19,8 +19,11 @@ cat <<HTML
   <link rel="stylesheet" href="/css/style.css">
 </head>
 <body class="$THEME">
-  <header role="banner" aria-label="Main Header">
-    <h1>Welcome to My Minimal Site</h1>
-  </header>
+  <header role="banner" aria-label="Main Header" aria-describedby="site-motto">
+  <h1>$PAGE_TITLE</h1>
+  <p id="site-motto" style="text-align:center; font-size: 80%;">
+    <small>"for those who value efficiency"</small>
+  </p>
+</header>
 HTML
 

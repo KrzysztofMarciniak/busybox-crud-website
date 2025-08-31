@@ -6,7 +6,8 @@ cat <<HTML
     powered by
     <a href="https://www.alpinelinux.org/">alpine linux</a>,
     <a href="https://busybox.net/">busybox ash shell</a>,
-    <a href="https://redmine.lighttpd.net/projects/lighttpd/wiki/Mod_cgi">lighttpd</a>
+    <a href="https://redmine.lighttpd.net/projects/lighttpd/wiki/Mod_cgi">lighttpd</a>,
+    <a href="https://en.wikipedia.org/wiki/Gzip">gzip compression</a>
   </p>
   <p>
     code licensed under <a href="https://www.gnu.org/licenses/agpl-3.0.html">AGPL-3.0</a> |  
