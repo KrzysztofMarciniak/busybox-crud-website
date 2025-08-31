@@ -3,7 +3,7 @@
 # Include header
 . /var/www/localhost/htdocs/cgi-bin/partials/header.sh
 
-PAGE_TITLE="..." ACTIVE="/" . /var/www/localhost/htdocs/cgi-bin/partials/nav.sh
+ACTIVE="/" . /var/www/localhost/htdocs/cgi-bin/partials/nav.sh
 
 # Main content
 cat <<EOF

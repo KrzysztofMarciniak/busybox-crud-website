@@ -1,16 +1,18 @@
 #!/bin/sh
 
 cat <<HTML
-<footer style="margin-top:2rem; font-size:0.9rem; color:#666;">
-  <p>&copy; $(date +%Y) Krzysztof Marciniak</p>
+<footer>
   <p>
-    Powered by 
-    <a href="https://www.alpinelinux.org/">Alpine Linux</a>, 
-    <a href="https://wiki.alpinelinux.org/wiki/Shell_management#Ash_shell">BusyBox sh</a>, 
-    <a href="https://redmine.lighttpd.net/projects/lighttpd/wiki/Mod_cgi">Lighttpd</a>. 
-    Code available on 
-    <a href="https://github.com/KrzysztofMarciniak/website">GitHub</a>.
+    powered by
+    <a href="https://www.alpinelinux.org/">alpine linux</a>,
+    <a href="https://busybox.net/">busybox ash shell</a>,
+    <a href="https://redmine.lighttpd.net/projects/lighttpd/wiki/Mod_cgi">lighttpd</a>
   </p>
+  <p>
+    code licensed under <a href="https://www.gnu.org/licenses/agpl-3.0.html">AGPL-3.0</a> |  
+    <a href="https://github.com/KrzysztofMarciniak/website">source</a>
+  </p>
+  <p>javascript-free & minimalist & fast</p>
 </footer>
 </body>
 </html>

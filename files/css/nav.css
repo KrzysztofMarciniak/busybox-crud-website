@@ -1,36 +1,34 @@
 .theme-toggle {
-  color: inherit;
-  border: none;
-  background: none;
-  font-weight: bold;
+  all: unset;         
   cursor: pointer;
+  font-weight: bold;
 }
-
-
+.nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  list-style: none;
+}
 .nav a {
-  display: inline-block;
-  padding: 0.35rem 0.6rem;
-  text-decoration: none;
+  flex: 1;
+  text-align: center;
+  padding: 0.3rem 0;
   color: inherit;
+  text-decoration: none;
   position: relative;
 }
-
 .nav a::after {
   content: "";
   position: absolute;
   left: 0;
   bottom: 0;
-  width: 0;
+  width: 0%;
   height: 2px;
   background: currentColor;
-  transition: width 0.25s ease;
+  transition: width 0.2s ease;
 }
-
 .nav a:hover::after,
-.nav a:focus::after {
+.nav a:focus::after,
+.nav .active::after {
   width: 100%;
 }
-
-.nav .active::after { width: 100%; }
-
-
