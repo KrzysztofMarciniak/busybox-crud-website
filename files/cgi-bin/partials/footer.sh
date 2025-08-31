@@ -12,7 +12,7 @@ cat <<HTML
     code licensed under <a href="https://www.gnu.org/licenses/agpl-3.0.html">AGPL-3.0</a> |  
     <a href="https://github.com/KrzysztofMarciniak/website">source</a>
   </p>
-  <p>javascript-free & minimalist & fast</p>
+  <p>javascript-free, accessible, high contrast & fast</p>
 </footer>
 </body>
 </html>
