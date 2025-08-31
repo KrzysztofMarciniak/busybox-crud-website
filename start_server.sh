@@ -14,9 +14,10 @@ if docker ps -a --format '{{.Names}}' | grep -q "^${CONTAINER_NAME}\$"; then
     docker rm -f "$CONTAINER_NAME"
 fi
 
-# Run the container detached
+# Run the container detached with NET_ADMIN
 docker run -d \
     --name "$CONTAINER_NAME" \
     -p "$HOST_PORT:$CONTAINER_PORT" \
+    --cap-add NET_ADMIN \
     "$IMAGE_NAME"
 
