@@ -32,8 +32,12 @@ EXPOSE 80
 
 # Run iptables setup and lighttpd in one CMD
 CMD iptables -F && \
-    iptables -A INPUT -p tcp --dport 80 -m state --state NEW \
-    -m hashlimit --hashlimit-name http --hashlimit-above 30/min \
-    --hashlimit-mode srcip --hashlimit-burst 10 -j DROP && \
+    iptables -A INPUT -p tcp --syn --dport 80 -m connlimit --connlimit-above 10 --connlimit-mask 32 -j REJECT && \
+    iptables -A INPUT -p tcp ! --syn -m state --state NEW -j DROP && \
+    iptables -A INPUT -p tcp --tcp-flags ALL ALL -j DROP && \
+    iptables -A INPUT -p tcp --tcp-flags ALL NONE -j DROP && \
+    iptables -A INPUT -p icmp --icmp-type echo-request -m limit --limit 1/sec -j ACCEPT && \
+    iptables -A INPUT -p icmp --icmp-type echo-request -j DROP && \
+    iptables -A INPUT -p tcp --dport 80 -m state --state NEW -m hashlimit --hashlimit-name http --hashlimit-above 30/min --hashlimit-mode srcip --hashlimit-burst 10 -j DROP && \
     lighttpd -D -f /etc/lighttpd/lighttpd.conf
 
