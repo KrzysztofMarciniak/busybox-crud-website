@@ -1,8 +1,9 @@
 # Krzysztof’s Personal Website
 
 #### “For those who value efficiency.”
-The website was created with the **UNIX philosophy** in mind. Built on BusyBox’s ash shell and bundled utilities—`grep`, `awk`, `echo`, and `cat`—the backend composes small, focused tools into a powerful, efficient, and modular system.
+This website was created as an exercise in applying the **UNIX philosophy** to web development.
 
+Built with BusyBox’s ash shell and core utilities—`grep`, `awk`, `echo`, and `cat`—the backend combines small, focused tools into a powerful, efficient, and modular system.
 
 ## Features
 - **Accessible, high-contrast, lightning-fast, fully functional without JavaScript, and licensed under the AGPL.**
