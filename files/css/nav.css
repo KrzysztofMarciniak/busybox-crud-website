@@ -1,0 +1,36 @@
+.theme-toggle {
+  color: inherit;
+  border: none;
+  background: none;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+
+.nav a {
+  display: inline-block;
+  padding: 0.35rem 0.6rem;
+  text-decoration: none;
+  color: inherit;
+  position: relative;
+}
+
+.nav a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 0;
+  height: 2px;
+  background: currentColor;
+  transition: width 0.25s ease;
+}
+
+.nav a:hover::after,
+.nav a:focus::after {
+  width: 100%;
+}
+
+.nav .active::after { width: 100%; }
+
+

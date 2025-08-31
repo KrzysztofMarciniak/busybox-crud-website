@@ -1,5 +1,4 @@
 #!/bin/sh
-# nav.sh — minimal pure-CSS nav. Set ACTIVE to the path (e.g. "/","/projects") before sourcing.
 
 ACTIVE="${ACTIVE:-/}"
 
@@ -7,14 +6,31 @@ is() {
   [ "$ACTIVE" = "$1" ] && printf ' class="active"'
 }
 
+THEME="dark"
+
+[ -n "$HTTP_COOKIE" ] && echo "$HTTP_COOKIE" | grep -q 'theme=light' && THEME="light"
+
+if [ "$THEME" = "dark" ]; then
+  THEME_LETTER="D"
+else
+  THEME_LETTER="L"
+fi
+
 cat <<HTML
-<nav aria-label="Main navigation">
-<ul class="nav" role="menubar">
-  <li role="none"><a role="menuitem" href="/"$(is /)>Home</a></li>
-  <li role="none"><a role="menuitem" href="/projects"$(is /projects)>Projects</a></li>
-  <li role="none"><a role="menuitem" href="/blog"$(is /blog)>Blog</a></li>
-  <li role="none"><a role="menuitem" href="/contact"$(is /contact)>Contact</a></li>
-</ul>
+  <!-- Theme toggle -->
+  <form action="/cgi-bin/theme.sh" method="post" style="position:absolute; top:0; right:0;">
+    <button  class="theme-toggle" type="submit">
+      $THEME_LETTER
+    </button>
+  </form>
+<nav aria-label="Main navigation" style="position:relative;">
+  <ul class="nav" role="menubar">
+    <li role="none"><a role="menuitem" href="/"$(is /)>Home</a></li>
+    <li role="none"><a role="menuitem" href="/projects"$(is /projects)>Projects</a></li>
+    <li role="none"><a role="menuitem" href="/blog"$(is /blog)>Blog</a></li>
+    <li role="none"><a role="menuitem" href="/contact"$(is /contact)>Contact</a></li>
+  </ul>
+
 </nav>
 HTML
 
