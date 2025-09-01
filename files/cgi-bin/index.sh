@@ -1,17 +1,8 @@
 #!/bin/sh
-
-# Include header
-. /var/www/localhost/htdocs/cgi-bin/partials/header.sh
-
-ACTIVE="/" . /var/www/localhost/htdocs/cgi-bin/partials/nav.sh
-
-# Main content
-cat <<EOF
+ACTIVE="/" . /var/www/localhost/htdocs/cgi-bin/partials/template.sh <<'EOF'
 <main>
-  <p>Hello from the main content!</p>
+  <h1>Hello!</h1>
+  <p>Welcome to the page.</p>
 </main>
 EOF
-
-# Include footer
-. /var/www/localhost/htdocs/cgi-bin/partials/footer.sh
 
