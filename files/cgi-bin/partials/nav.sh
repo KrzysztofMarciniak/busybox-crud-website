@@ -16,8 +16,8 @@ else
 fi
 
 cat <<HTML
-  <form action="/cgi-bin/theme.sh" method="post" id="theme-button">
-    <button class="theme-toggle" type="submit" aria-label="Toggle theme">
+  <form action="/cgi-bin/theme.sh" method="post" id="theme-button-position">
+    <button type="submit" aria-label="Toggle theme" id="theme-button">
       $THEME_LETTER
     </button>
   </form>
