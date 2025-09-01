@@ -19,4 +19,7 @@ body.light {
   --bg: #fdf6e3;       
   --fg: #073642;       
 }
-
+a {
+	color: var(--fg);
+	text-decoration:underline;
+}

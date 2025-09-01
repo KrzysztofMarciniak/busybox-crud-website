@@ -18,11 +18,12 @@ cat <<HTML
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>$PAGE_TITLE</title>
   <link rel="stylesheet" href="/css/style.css">
+  <link rel="icon" href="data:,">
 </head>
 <body class="$THEME">
   <header role="banner" aria-label="Main Header" aria-describedby="site-motto">
   <h1>$PAGE_TITLE</h1>
-  <p id="site-motto" style="text-align:center; font-size: 80%;">
+  <p id="site-motto">
     <small>"for those who value efficiency"</small>
   </p>
 </header>

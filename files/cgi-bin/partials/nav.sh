@@ -16,12 +16,12 @@ else
 fi
 
 cat <<HTML
-  <form action="/cgi-bin/theme.sh" method="post" style="position:absolute; top:0; right:0;">
+  <form action="/cgi-bin/theme.sh" method="post" id="theme-button">
     <button class="theme-toggle" type="submit" aria-label="Toggle theme">
       $THEME_LETTER
     </button>
   </form>
-<nav role="navigation" aria-label="Main site navigation" style="position:relative;">
+<nav role="navigation" aria-label="Main site navigation">
   <ul class="nav" role="menubar">
     <li role="none"><a role="menuitem" href="/"$(is /)>Home</a></li>
     <li role="none"><a role="menuitem" href="/projects"$(is /projects)>Projects</a></li>

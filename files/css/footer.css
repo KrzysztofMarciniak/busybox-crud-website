@@ -5,11 +5,6 @@ footer {
   position: relative;
 }
 
-footer a {
-  color: var(--footer-link);
-  text-decoration: underline;
-}
-
 footer p {
   margin: 0.3rem 0;
 }

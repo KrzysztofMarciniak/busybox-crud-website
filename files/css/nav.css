@@ -8,6 +8,7 @@
   justify-content: space-between;
   gap: 1rem;
   list-style: none;
+
 }
 .nav a {
   flex: 1;
@@ -31,4 +32,13 @@
 .nav a:focus::after,
 .nav .active::after {
   width: 100%;
+}
+#theme-button{
+	position:absolute;
+	top:0;
+	right:0;
+}
+#site-motto{
+font-size:80%;
+text-align:center;
 }
