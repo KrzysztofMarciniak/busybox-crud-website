@@ -1,9 +1,4 @@
 #!/bin/sh
-
-# Source partials
-. /var/www/localhost/htdocs/cgi-bin/partials/header.sh
-
-# Set active nav based on query string
 CODE=${QUERY_STRING#code=}
 case "$CODE" in
   404)
@@ -22,15 +17,10 @@ case "$CODE" in
     MESSAGE="An unknown error occurred."
     ;;
 esac
-
-. /var/www/localhost/htdocs/cgi-bin/partials/nav.sh
-
-cat <<EOF
+. /var/www/localhost/htdocs/cgi-bin/partials/template.sh <<EOF
 <main>
   <h1>$TITLE</h1>
   <p>$MESSAGE</p>
   <p><a href="/">Return Home</a></p>
 </main>
 EOF
-
-. /var/www/localhost/htdocs/cgi-bin/partials/footer.sh

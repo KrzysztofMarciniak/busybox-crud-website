@@ -1,5 +1,4 @@
 #!/bin/sh
-# toggle dark/light theme and redirect back
 
 case "$HTTP_COOKIE" in
   *theme=dark*)  THEME="light" ;;
@@ -7,8 +6,6 @@ case "$HTTP_COOKIE" in
   *)            THEME="dark" ;; 
 esac
 
-
-# Send headers including redirect
 echo "Set-Cookie: theme=$THEME; Path=/; Max-Age=31536000"
 echo "Location: /"
 echo

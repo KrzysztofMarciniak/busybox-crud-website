@@ -1,12 +1,8 @@
 footer {
   font-size: 0.85rem;
   text-align: center;
-  padding: 1rem 0;
   width: 100%;
   position: relative;
-  bottom: 0;
-  background: transparent;
-  color: var(--footer-fg);
 }
 
 footer a {
@@ -17,15 +13,3 @@ footer a {
 footer p {
   margin: 0.3rem 0;
 }
-
-body.dark {
-  --footer-fg: #ffffff;      
-  --footer-link: #a8d0e6;    
-}
-
-body.light {
-  --footer-fg: #111111;      
-  --footer-link: #0645ad;    
-}
-
-
