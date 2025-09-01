@@ -1,9 +1,12 @@
 #!/bin/sh
 # toggle dark/light theme and redirect back
 
-THEME="dark"
-[ -n "$HTTP_COOKIE" ] && echo "$HTTP_COOKIE" | grep -q 'theme=dark' && THEME="light"
-[ -n "$HTTP_COOKIE" ] && echo "$HTTP_COOKIE" | grep -q 'theme=light' && THEME="dark"
+case "$HTTP_COOKIE" in
+  *theme=dark*)  THEME="light" ;;
+  *theme=light*) THEME="dark" ;;
+  *)            THEME="dark" ;; 
+esac
+
 
 # Send headers including redirect
 echo "Set-Cookie: theme=$THEME; Path=/; Max-Age=31536000"
