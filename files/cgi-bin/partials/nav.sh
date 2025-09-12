@@ -15,6 +15,12 @@ else
   THEME_LETTER="l"
 fi
 
+if validate_session; then
+  LOGIN_LINK='<a role="menuitem" href="/logout"'"$(is /logout)"'>logout</a>'
+else
+  LOGIN_LINK='<a role="menuitem" href="/login"'"$(is /login)"'>login</a>'
+fi
+
 cat <<HTML
   <form action="/cgi-bin/theme.sh" method="post" id="theme-button-position">
     <button type="submit" aria-label="Toggle theme" id="theme-button">
@@ -29,8 +35,7 @@ cat <<HTML
     <li role="none"><a role="menuitem" href="/contact"$(is /contact)>Contact</a></li>
     <li role="none"><a role="menuitem" href="/about"$(is /about)>about</a></li>
     <li role="none"><a role="menuitem" href="/git"$(is /git)>git</a></li>
-    <li role="none"><a role="menuitem" href="/login"$(is /login)>login</a></li>
+    <li role="none">$LOGIN_LINK</li>
   </ul>
 </nav>
 HTML
-
