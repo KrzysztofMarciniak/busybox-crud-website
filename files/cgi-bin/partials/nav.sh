@@ -29,6 +29,7 @@ cat <<HTML
     <li role="none"><a role="menuitem" href="/contact"$(is /contact)>Contact</a></li>
     <li role="none"><a role="menuitem" href="/about"$(is /about)>about</a></li>
     <li role="none"><a role="menuitem" href="/git"$(is /git)>git</a></li>
+    <li role="none"><a role="menuitem" href="/login"$(is /login)>login</a></li>
   </ul>
 </nav>
 HTML
