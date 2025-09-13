@@ -1,7 +1,7 @@
 #!/bin/sh
 
 . /var/www/localhost/htdocs/cgi-bin/partials/variables.sh
-. /var/www/localhost/htdocs/cgi-bin/partials/session.sh  # make sure this defines validate_session
+. /var/www/localhost/htdocs/cgi-bin/partials/session.sh
 
 PASS_FILE=/var/www/localhost/htdocs/cgi-bin/password.sh
 if [ -f "$PASS_FILE" ]; then

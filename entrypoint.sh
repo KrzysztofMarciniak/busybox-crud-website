@@ -1,9 +1,10 @@
 #!/bin/sh
 set -e
 
-# Database directory and file
+# Database directory and files
 DB_DIR="/var/www/localhost/db"
 DB="$DB_DIR/database.db"
+CSRF_DB="$DB_DIR/csrf.db"
 
 log() {
     echo "[ENTRYPOINT] $(date '+%Y-%m-%d %H:%M:%S') - $*"
@@ -15,10 +16,28 @@ if [ ! -d "$DB_DIR" ]; then
     mkdir -p "$DB_DIR"
 fi
 
-# Ensure database file exists
+# Ensure main database file exists
 if [ ! -f "$DB" ]; then
     log "Database does not exist, creating..."
     touch "$DB"
+fi
+
+# Ensure CSRF database exists
+if [ ! -f "$CSRF_DB" ]; then
+    log "Creating CSRF database..."
+    sqlite3 "$CSRF_DB" <<'EOF'
+PRAGMA foreign_keys=OFF;
+BEGIN TRANSACTION;
+CREATE TABLE csrf_tokens (
+    csrf_id TEXT PRIMARY KEY,
+    token TEXT NOT NULL,
+    created_at INTEGER NOT NULL
+);
+CREATE INDEX idx_csrf_id ON csrf_tokens(csrf_id);
+COMMIT;
+EOF
+    chmod 600 "$CSRF_DB"
+    chown lighttpd:lighttpd "$CSRF_DB"
 fi
 
 # Fix ownership and permissions
@@ -40,6 +59,8 @@ iptables -A INPUT -p tcp --tcp-flags ALL NONE -j DROP
 iptables -A INPUT -p icmp --icmp-type echo-request -m limit --limit 1/sec -j ACCEPT
 iptables -A INPUT -p icmp --icmp-type echo-request -j DROP
 iptables -A INPUT -p tcp --dport 80 -m state --state NEW -m hashlimit --hashlimit-name http --hashlimit-above 30/min --hashlimit-mode srcip --hashlimit-burst 10 -j DROP
+
+echo "0 * * * * /usr/local/bin/clean_csrf_db.sh >/dev/null 2>&1" | crontab -
 
 # Start Lighttpd
 log "Starting Lighttpd..."

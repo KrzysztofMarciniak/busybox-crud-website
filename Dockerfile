@@ -12,6 +12,9 @@ RUN mkdir -p /var/www/localhost/htdocs/cgi-bin \
 COPY lighttpd.conf /etc/lighttpd/lighttpd.conf
 COPY files/cgi-bin /var/www/localhost/htdocs/cgi-bin/
 COPY files/css /var/www/localhost/htdocs/css/
+COPY clean_csrf_db.sh /usr/local/bin/clean_csrf_db.sh
+RUN chmod 700 /usr/local/bin/clean_csrf_db.sh
+RUN chown root:root /usr/local/bin/clean_csrf_db.sh
 
 # Permissions hardening
 RUN chown root:root /etc/lighttpd/lighttpd.conf && chmod 0640 /etc/lighttpd/lighttpd.conf
