@@ -1,7 +1,7 @@
 #!/bin/sh
-CSRF_DB="/var/www/localhost/db/csrf.db"
 
 . /var/www/localhost/htdocs/cgi-bin/partials/sanitize.sh
+. /var/www/localhost/htdocs/cgi-bin/partials/variables.sh
 
 esc() { printf '%s' "$1" | sed "s/'/''/g"; }
 
@@ -14,7 +14,6 @@ generate_csrf_token() {
 }
 
 create_csrf_id() {
-    # return cookie or create new
     cookie=$(echo "$HTTP_COOKIE" | tr ';' '\n' | sed 's/^ *//;s/ *$//' | awk -F= '$1=="csrf_id"{print $2; exit}')
     cookie=$(sanitize "$cookie")
     if [ -n "$cookie" ]; then

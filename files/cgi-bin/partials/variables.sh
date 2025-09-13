@@ -1,4 +1,7 @@
 #!/bin/sh
+DB="/var/www/localhost/db/database.db"
+CSRF_DB="/var/www/localhost/db/csrf.db"
+
 PAGE_TITLE="Chrises Website" # change to something simple like 'xyz's website
 GIT_PROFILE="https://github.com/krzysztofmarciniak" # change with your git account
 TOR_FOOTER="currently not avaiable"

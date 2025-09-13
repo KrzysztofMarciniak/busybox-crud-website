@@ -1,7 +1,6 @@
 #!/bin/sh
-DB="/var/www/localhost/db/database.db"
-
 . /var/www/localhost/htdocs/cgi-bin/partials/sanitize.sh
+. /var/www/localhost/htdocs/cgi-bin/partials/variables.sh
 
 new_session() {
     printf '%s' "$(head -c 24 /dev/urandom | xxd -p)"
