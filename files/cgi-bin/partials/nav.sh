@@ -30,9 +30,7 @@ cat <<HTML
 <nav role="navigation" aria-label="Main site navigation">
   <ul class="nav" role="menubar">
     <li role="none"><a role="menuitem" href="/"$(is /)>Home</a></li>
-    <li role="none"><a role="menuitem" href="/projects"$(is /projects)>Projects</a></li>
     <li role="none"><a role="menuitem" href="/blog"$(is /blog)>Blog</a></li>
-    <li role="none"><a role="menuitem" href="/contact"$(is /contact)>Contact</a></li>
     <li role="none"><a role="menuitem" href="/about"$(is /about)>about</a></li>
     <li role="none"><a role="menuitem" href="/git"$(is /git)>git</a></li>
     <li role="none">$LOGIN_LINK</li>

@@ -1,8 +1,104 @@
-body{font-family:ui-monospace,SFMono-Regular,"Liberation Mono",Menlo,monospace;display:flex;flex-direction:column;min-height:100vh;margin:0;padding:0;background-color:var(--bg);color:var(--fg);align-items:center}body.dark{--bg:#0d0d0d;--fg:#e8e8e8}body.light{--bg:#fdf6e3;--fg:#073642}a{color:var(--fg);text-decoration:underline} footer{font-size:.85rem;text-align:center;width:100%;position:relative}footer p{margin:.3rem 0}
-.nav{display:flex;justify-content:space-between;gap:1rem;list-style:none}
-.nav a{flex:1;text-align:center;padding:.3rem 0;color:inherit;text-decoration:none;position:relative}
-.nav a::after{content:"";position:absolute;left:0;bottom:0;width:0;height:2px;background:currentColor;transition:width .2s ease}.nav a:hover::after,.nav a:focus::after,.nav .active::after{width:100%}
-#theme-button{all:unset;cursor:pointer;font-weight:700}
-#theme-button-position{position:absolute;top:0;right:0}
-#site-motto{font-size:80%;text-align:center}
-
+body {
+        font-family: ui-monospace, SFMono-Regular, 'Liberation Mono', Menlo, monospace;
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+        margin: 0;
+        padding: 0;
+        background-color: var(--bg);
+        color: var(--fg);
+        align-items: center;
+}
+body.dark {
+        --bg: #0d0d0d;
+        --fg: #e8e8e8;
+}
+body.light {
+        --bg: #fdf6e3;
+        --fg: #073642;
+}
+a {
+        color: var(--fg);
+        text-decoration: underline;
+}
+footer {
+        font-size: 0.85rem;
+        text-align: center;
+        width: 100%;
+        position: relative;
+}
+footer p {
+        margin: 0.3rem 0;
+}
+.nav {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        list-style: none;
+}
+.nav a {
+        flex: 1;
+        text-align: center;
+        padding: 0.3rem 0;
+        color: inherit;
+        text-decoration: none;
+        position: relative;
+}
+.nav a::after {
+        content: '';
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        width: 0;
+        height: 2px;
+        background: currentColor;
+        transition: width 0.2s ease;
+}
+.nav a:hover::after,
+.nav a:focus::after,
+.nav .active::after {
+        width: 100%;
+}
+#theme-button {
+        all: unset;
+        cursor: pointer;
+        font-weight: 700;
+}
+#theme-button-position {
+        position: absolute;
+        top: 0;
+        right: 0;
+}
+#site-motto {
+        font-size: 80%;
+        text-align: center;
+}
+main {
+        max-width: 65ch;
+        width: 100%;
+        box-sizing: border-box;
+        padding: 1rem;
+        margin: 0 auto;
+        min-width: 0;
+}
+main * {
+        min-width: 0;
+}
+main p,
+main h1,
+main h2,
+main h3,
+main pre,
+main code {
+        overflow-wrap: break-word;
+        word-wrap: break-word;
+        word-break: break-word;
+        hyphens: auto;
+}
+main img,
+main pre,
+main code {
+        max-width: 100%;
+        height: auto;
+        display: block;
+}

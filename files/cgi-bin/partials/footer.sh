@@ -1,5 +1,5 @@
 #!/bin/sh
-
+. /var/www/localhost/htdocs/cgi-bin/partials/variables.sh
 cat <<HTML
 <footer role="contentinfo" aria-label="Site footer">
   <p>
@@ -11,13 +11,12 @@ cat <<HTML
     <a href="https://en.wikipedia.org/wiki/Gzip">gzip</a>
   </p>
   <p>
-    code licensed under <a href="https://www.gnu.org/licenses/agpl-3.0.html">AGPL-3.0</a> |  
+    code licensed under <a href="https://www.gnu.org/licenses/agpl-3.0.html">AGPL-3.0</a> |
     <a href="https://github.com/KrzysztofMarciniak/website">source</a>
   </p>
   <p>js-free, accessible, high contrast & fast</p>
-  <p><a href="http://torlink.onion">tor</a> / <a href="http://i2plink.i2p">i2p</a></p>
+  <p><a href="$TOR_FOOTER">tor</a> / <a href="$I2P_FOOTER">i2p</a></p>
 </footer>
 </body>
 </html>
 HTML
-
