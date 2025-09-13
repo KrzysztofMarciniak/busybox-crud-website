@@ -8,6 +8,7 @@ cat <<HTML
     <a href="https://busybox.net/">busybox</a>,
     <a href="https://redmine.lighttpd.net/projects/lighttpd/wiki/Mod_cgi">lighttpd</a>,
     <a href="https://linux.die.net/man/8/iptables">iptables</a>,
+    <a href="https://sqlite.org/">sqlite3</a>,
     <a href="https://en.wikipedia.org/wiki/Gzip">gzip</a>
   </p>
   <p>
