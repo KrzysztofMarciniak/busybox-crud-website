@@ -1,7 +1,6 @@
 #!/bin/sh
 . /var/www/localhost/htdocs/cgi-bin/partials/variables.sh
 . /var/www/localhost/htdocs/cgi-bin/partials/sanitize.sh
-DB="${DB:-/var/www/localhost/db/database.db}"
 
 PAGE=$(echo "$QUERY_STRING" | sed -n 's/.*page=\([0-9]*\).*/\1/p')
 PAGE=$(sanitize "${PAGE:-1}")
@@ -22,7 +21,7 @@ i=0
 while IFS='|' read -r id title date; do
     [ -z "$id" ] && continue
     i=$((i+1))
-    row="<div class=\"article\"><a href=\"/articles/$id.html\">$(sanitize "$title")</a><span class=\"date\">$(sanitize "$date")</span></div>"
+    row="<div class=\"article\"><a href=\"/article?id=$id\">$(sanitize "$title")</a><span class=\"date\">$(sanitize "$date")</span></div>"
     if [ "$i" -le "$half" ]; then
         col1="$col1$row"
     else

@@ -7,7 +7,6 @@ HOST_PORT=80
 CONTAINER_PORT=80
 HOST_DB_PATH="./database.db"
 
-# Create database if missing and seed with schema/data
 if [ ! -f "$HOST_DB_PATH" ]; then
     echo "Creating new SQLite database and seeding..."
     sqlite3 "$HOST_DB_PATH" <<'EOF'
