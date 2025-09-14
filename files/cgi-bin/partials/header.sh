@@ -25,7 +25,7 @@ fi
 # Check session
 ADMIN_TEXT=""
 if validate_session; then
-    ADMIN_TEXT='<p><small>Logged in as admin</small></p>'
+    ADMIN_TEXT='<p class="center-text"><small>Logged in as admin</small></p>'
 fi
 
 cat <<HTML

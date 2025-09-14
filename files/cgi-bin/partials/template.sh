@@ -10,7 +10,7 @@ FOOTER="/var/www/localhost/htdocs/cgi-bin/partials/footer.sh"
 CSRF_COOKIE=$(echo "$HTTP_COOKIE" | tr ';' '\n' | sed 's/^ *//;s/ *$//' | awk -F= '$1=="csrf_id"{print $2; exit}')
 THEME_COOKIE=$(echo "$HTTP_COOKIE" | tr ';' '\n' | sed 's/^ *//;s/ *$//' | awk -F= '$1=="theme"{print $2; exit}')
 
-HEADERS="Content-Type: text/html\r\nCache-Control: max-age=3600"
+HEADERS="Content-Type: text/html\r\n"
 
 if [ -z "$CSRF_COOKIE" ]; then
     CSRF_ID=$(create_csrf_id)

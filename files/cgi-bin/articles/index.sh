@@ -1,6 +1,10 @@
 #!/bin/sh
 . /var/www/localhost/htdocs/cgi-bin/partials/variables.sh
 . /var/www/localhost/htdocs/cgi-bin/partials/sanitize.sh
+. /var/www/localhost/htdocs/cgi-bin/partials/session.sh
+. /var/www/localhost/htdocs/cgi-bin/partials/csrf.sh
+
+DB="${DB:-/var/www/localhost/db/database.db}"
 
 PAGE=$(echo "$QUERY_STRING" | sed -n 's/.*page=\([0-9]*\).*/\1/p')
 PAGE=$(sanitize "${PAGE:-1}")
@@ -15,13 +19,26 @@ articles=$(sqlite3 -noheader -separator '|' "$DB" \
 lines=$(printf '%s\n' "$articles" | awk 'NF{c++} END{print c+0}')
 half=$(( (lines + 1) / 2 ))
 
+# admin?
+ADMIN=0
+if validate_session; then
+    ADMIN=1
+    CSRF_TOKEN=$(generate_csrf_token)
+fi
+
 col1=""
 col2=""
 i=0
 while IFS='|' read -r id title date; do
     [ -z "$id" ] && continue
     i=$((i+1))
-    row="<div class=\"article\"><a href=\"/article?id=$id\">$(sanitize "$title")</a><span class=\"date\">$(sanitize "$date")</span></div>"
+    t=$(sanitize "$title")
+    d=$(sanitize "$date")
+    if [ "$ADMIN" -eq 1 ]; then
+        row="<label class=\"article-row\"><input type=\"checkbox\" name=\"id\" value=\"$id\"> <a href=\"/article?id=$id\">$t</a><span class=\"date\">$d</span></label>"
+    else
+        row="<div class=\"article-row\"><a href=\"/article?id=$id\">$t</a><span class=\"date\">$d</span></div>"
+    fi
     if [ "$i" -le "$half" ]; then
         col1="$col1$row"
     else
@@ -47,6 +64,23 @@ if [ "$PAGE" -lt "$total_pages" ]; then
 fi
 [ -n "$nav" ] && nav="<div class=\"pagination\">$nav</div>"
 
+if [ "$ADMIN" -eq 1 ]; then
+ACTIVE="/articles" . /var/www/localhost/htdocs/cgi-bin/partials/template.sh <<HTML
+<form method="post" action="/articles/delete.sh">
+<input type="hidden" name="csrf" value="$CSRF_TOKEN" />
+<main class="index-grid">
+  <div class="col">$col1</div>
+  <div class="col">$col2</div>
+</main>
+<br><br>
+<div class="center-text">
+  <button type="submit">Delete selected</button>
+</div>
+<br><br>
+$nav
+</form>
+HTML
+else
 ACTIVE="/articles" . /var/www/localhost/htdocs/cgi-bin/partials/template.sh <<HTML
 <main class="index-grid">
   <div class="col">$col1</div>
@@ -55,3 +89,4 @@ ACTIVE="/articles" . /var/www/localhost/htdocs/cgi-bin/partials/template.sh <<HT
 <br><br>
 $nav
 HTML
+fi

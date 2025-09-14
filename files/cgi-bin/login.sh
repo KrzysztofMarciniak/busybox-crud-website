@@ -3,6 +3,21 @@
 PASS_FILE="/var/www/localhost/htdocs/cgi-bin/password.sh"
 CSRF_FILE="/var/www/localhost/htdocs/cgi-bin/partials/csrf.sh"
 
+render_page() {
+    ACTIVE="/login" . /var/www/localhost/htdocs/cgi-bin/partials/template.sh <<EOF
+<main>
+  $1
+  $2
+  <form method="post" action="/cgi-bin/login.sh" autocomplete="off">
+    <input type="hidden" name="csrf" value="$3" />
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" required autofocus />
+    <button type="submit">Log in</button>
+  </form>
+</main>
+EOF
+}
+
 if [ -f "$PASS_FILE" ]; then
     . "$PASS_FILE"
 else
@@ -15,7 +30,6 @@ EOF
     exit 1
 fi
 
-# set DEBUG=1 in environment to enable
 DEBUG=${DEBUG:-0}
 
 . /var/www/localhost/htdocs/cgi-bin/partials/session.sh
@@ -35,39 +49,20 @@ if [ -n "$POST_DATA" ]; then
     password=$(sanitize "$password")
 
     if ! validate_csrf_token "$csrf_token"; then
-        ERROR_MSG='<p>Invalid CSRF token.</p>'
+        ERROR_MSG='<p class="center-text">Invalid CSRF token.</p>'
     else
         user_hash=$(printf '%s' "$password" | sha256sum | awk '{print $1}')
 
         if [ "$user_hash" = "$HASHED_PASS" ]; then
             destroy_all_sessions
             create_session
-
-            ACTIVE="/login" . /var/www/localhost/htdocs/cgi-bin/partials/template.sh <<'EOF'
-<main>
-  <h1>Login successful!</h1>
-  <p>Welcome back.</p>
-</main>
-EOF
+            printf 'Status: 302 Found\r\nLocation: /\r\n\r\n'
             exit 0
         else
-            ERROR_MSG='<p>Invalid password.</p>'
+            ERROR_MSG='<p class="center-text">Invalid password.</p>'
         fi
     fi
 fi
 
 csrf=$(generate_csrf_token)
-
-ACTIVE="/login" . /var/www/localhost/htdocs/cgi-bin/partials/template.sh <<EOF
-<main>
-  <h1>Login</h1>
-  $DEBUG_MSG
-  $ERROR_MSG
-  <form method="post" action="/cgi-bin/login.sh" autocomplete="off">
-    <input type="hidden" name="csrf" value="$csrf" />
-    <label for="password">Password</label>
-    <input id="password" name="password" type="password" required autofocus />
-    <button type="submit">Log in</button>
-  </form>
-</main>
-EOF
+render_page "$DEBUG_MSG" "$ERROR_MSG" "$csrf"

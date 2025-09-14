@@ -29,7 +29,7 @@ cat <<HTML
   </form>
 <nav role="navigation" aria-label="Main site navigation">
   <ul class="nav" role="menubar">
-    <li role="none"><a role="menuitem" href="/"$(is /)>Home</a></li>
+    <li role="none"><a role="menuitem" href="/"$(is /)>home</a></li>
     <li role="none"><a role="menuitem" href="/articles"$(is /articles)>articles</a></li>
     <li role="none"><a role="menuitem" href="/about"$(is /about)>about</a></li>
     <li role="none"><a role="menuitem" href="/git"$(is /git)>git</a></li>

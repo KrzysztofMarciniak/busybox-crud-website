@@ -4,66 +4,48 @@
 
 DB="${DB:-/var/www/localhost/db/database.db}"
 
-# ensure DB exists
-[ -f "$DB" ] || {
-  ACTIVE="/article" . /var/www/localhost/htdocs/cgi-bin/partials/template.sh <<HTML
+not_found() {
+  ACTIVE="/content" . /var/www/localhost/htdocs/cgi-bin/partials/template.sh <<HTML
 <main role="main" aria-labelledby="not-found" aria-live="polite">
-  <h1 id="not-found">Article not found</h1>
-  <p>The requested article could not be found.</p>
-  <p><a href="/articles/index.sh" aria-label="Back to article index">Back to index</a></p>
+  <h1 id="not-found">Content not found</h1>
+  <p>The requested content could not be found.</p>
+  <p><a href="/articles" aria-label="Back to content index">Back to index</a></p>
 </main>
 HTML
   exit 0
 }
 
-# sanitize query string and extract numeric id
+[ -f "$DB" ] || not_found
+
 QUERY_STRING=$(sanitize "${QUERY_STRING:-}")
 ID=$(echo "$QUERY_STRING" | sed -n 's/.*id=\([0-9][0-9]*\).*/\1/p')
 case "$ID" in
-  ''|*[!0-9]*)
-    ACTIVE="/article" . /var/www/localhost/htdocs/cgi-bin/partials/template.sh <<HTML
-<main role="main" aria-labelledby="not-found" aria-live="polite">
-  <h1 id="not-found">Article not found</h1>
-  <p>The requested article could not be found.</p>
-  <p><a href="/articles/index.sh" aria-label="Back to article index">Back to index</a></p>
-</main>
-HTML
-    exit 0
-    ;;
+  ''|*[!0-9]*) not_found ;;
 esac
 
-# query DB (silence sqlite errors)
 row=$(sqlite3 -noheader -separator '|' "$DB" "SELECT id,title,content,date FROM articles WHERE id=$ID LIMIT 1;" 2>/dev/null)
+[ -n "$row" ] || not_found
 
-[ -n "$row" ] || {
-  ACTIVE="/article" . /var/www/localhost/htdocs/cgi-bin/partials/template.sh <<HTML
-<main role="main" aria-labelledby="not-found" aria-live="polite">
-  <h1 id="not-found">Article not found</h1>
-  <p>The requested article could not be found.</p>
-  <p><a href="/articles/index.sh" aria-label="Back to article index">Back to index</a></p>
-</main>
-HTML
-  exit 0
-}
-
-IFS='|' read -r A_ID A_TITLE A_CONTENT A_DATE <<EOF
+IFS='|' read -r C_ID C_TITLE C_CONTENT C_DATE <<EOF
 $row
 EOF
 
-A_TITLE=$(sanitize "${A_TITLE:-}")
-A_DATE=$(sanitize "${A_DATE:-}")
+C_TITLE=$(sanitize "${C_TITLE:-}")
+C_DATE=$(sanitize "${C_DATE:-}")
 
-ACTIVE="/article" . /var/www/localhost/htdocs/cgi-bin/partials/template.sh <<HTML
-<article role="article" aria-labelledby="article-$A_ID" aria-describedby="article-date-$A_ID">
+ACTIVE="/content" . /var/www/localhost/htdocs/cgi-bin/partials/template.sh <<HTML
+<section role="document" aria-labelledby="content-$C_ID" aria-describedby="content-date-$C_ID">
   <header>
-    <h1 id="article-$A_ID">$A_TITLE</h1>
-    <time id="article-date-$A_ID" datetime="$A_DATE" aria-label="Published on $A_DATE">$A_DATE</time>
+    <h1 id="content-$C_ID" class="center-text">$C_TITLE</h1>
+    <p class="center-text" id="content-date-$C_ID" datetime="$C_DATE" aria-label="Published on $C_DATE">$C_DATE</p>
   </header>
-  <section class="content" aria-label="Article content">
-    $A_CONTENT
-  </section>
-  <footer aria-label="Article footer">
-    <p><a href="/articles/index.sh" aria-label="Back to article index">Back to articles</a></p>
+  <div class="article-content" aria-label="Content body">
+       <p>
+          $C_CONTENT
+       </p>
+  </div>
+  <footer aria-label="Content footer">
+    <p><a href="/articles" aria-label="Back to content index">Back to articles</a></p>
   </footer>
-</article>
+</section>
 HTML
