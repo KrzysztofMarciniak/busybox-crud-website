@@ -11,15 +11,23 @@ PAGE=$(sanitize "${PAGE:-1}")
 PER_PAGE=10
 OFFSET=$(( (PAGE - 1) * PER_PAGE ))
 
-# fetch articles for this page
-articles=$(sqlite3 -noheader -separator '|' "$DB" \
-"SELECT id, title, date FROM articles ORDER BY date ASC LIMIT $PER_PAGE OFFSET $OFFSET;")
+# fetch articles for this page (id, title, date, tags as CSV)
+articles=$(sqlite3 -noheader -separator '|' "$DB" "
+SELECT a.id,
+       a.title,
+       a.date,
+       IFNULL(GROUP_CONCAT(t.tag, ', '), '')
+FROM articles a
+LEFT JOIN article_tags at ON a.id=at.article_id
+LEFT JOIN tags t ON at.tag_id=t.id
+GROUP BY a.id
+ORDER BY a.date ASC
+LIMIT $PER_PAGE OFFSET $OFFSET;
+")
 
-# split point (first half -> col1, second half -> col2)
 lines=$(printf '%s\n' "$articles" | awk 'NF{c++} END{print c+0}')
 half=$(( (lines + 1) / 2 ))
 
-# admin?
 ADMIN=0
 if validate_session; then
     ADMIN=1
@@ -29,15 +37,19 @@ fi
 col1=""
 col2=""
 i=0
-while IFS='|' read -r id title date; do
+while IFS='|' read -r id title date tags; do
     [ -z "$id" ] && continue
     i=$((i+1))
     t=$(sanitize "$title")
     d=$(sanitize "$date")
+    tags_html=""
+    if [ -n "$tags" ]; then
+        tags_html="<small class=\"tags\">$(echo "$tags" | awk -F', ' '{for (i=1;i<=NF;i++) printf "<a href=\"/tags?search=%s\" class=\"tag\">%s</a>%s", $i, $i, (i<NF?" ":"") }')</small>"
+    fi
     if [ "$ADMIN" -eq 1 ]; then
-        row="<label class=\"article-row\"><input type=\"checkbox\" name=\"id\" value=\"$id\"> <a href=\"/article?id=$id\">$t</a><span class=\"date\">$d</span></label>"
+        row="<label class=\"article-row\"><input type=\"checkbox\" name=\"id\" value=\"$id\"> <a href=\"/article?id=$id\">$t</a><span class=\"date\">$d</span>$tags_html</label>"
     else
-        row="<div class=\"article-row\"><a href=\"/article?id=$id\">$t</a><span class=\"date\">$d</span></div>"
+        row="<div class=\"article-row\"><a href=\"/article?id=$id\">$t</a><span class=\"date\">$d</span>$tags_html</div>"
     fi
     if [ "$i" -le "$half" ]; then
         col1="$col1$row"
@@ -48,7 +60,6 @@ done <<EOF
 $articles
 EOF
 
-# navigation
 total_articles=$(sqlite3 -noheader "$DB" "SELECT COUNT(*) FROM articles;")
 total_pages=$(( (total_articles + PER_PAGE - 1) / PER_PAGE ))
 
@@ -88,5 +99,6 @@ ACTIVE="/articles" . /var/www/localhost/htdocs/cgi-bin/partials/template.sh <<HT
 </main>
 <br><br>
 $nav
+<br><br>
 HTML
 fi
