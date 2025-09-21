@@ -8,7 +8,7 @@ CONTAINER_PORT=80
 HOST_DB_PATH="./database.db"
 
 if [ ! -f "$HOST_DB_PATH" ]; then
-    echo "Creating new SQLite database and seeding..."
+    echo "Creating new SQLite database..."
     sqlite3 "$HOST_DB_PATH" <<'EOF'
 PRAGMA foreign_keys=OFF;
 BEGIN TRANSACTION;

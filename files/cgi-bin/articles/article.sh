@@ -1,4 +1,6 @@
 #!/bin/sh
+# Improved content_display.sh with simpler ID retrieval and finest practices
+
 . /var/www/localhost/htdocs/cgi-bin/partials/variables.sh
 . /var/www/localhost/htdocs/cgi-bin/partials/sanitize.sh
 
@@ -9,7 +11,7 @@ not_found() {
 <main role="main" aria-labelledby="not-found" aria-live="polite">
   <h1 id="not-found">Content not found</h1>
   <p>The requested content could not be found.</p>
-  <p><a href="/articles" aria-label="Back to content index">Back to index</a></p>
+  <p><a href="/articles" aria-label="Back to content index">&larr; Back to articles</a></p>
 </main>
 HTML
   exit 0
@@ -30,30 +32,35 @@ IFS='|' read -r C_ID C_TITLE C_CONTENT C_DATE C_LICENCE <<EOF
 $row
 EOF
 
-C_TITLE=$(sanitize "${C_TITLE:-}")
+C_TITLE=$(sanitize "${C_TITLE:-Untitled}")
 C_DATE=$(sanitize "${C_DATE:-}")
 C_LICENCE=$(sanitize "${C_LICENCE:-}")
+C_CONTENT_SAFE=$(sanitize "${C_CONTENT:-}")
+
+if [ -z "$C_CONTENT_SAFE" ]; then
+  C_CONTENT_SAFE="<em class=\"empty-content\">(No content available for this article.)</em>"
+fi
 
 if [ -n "$C_LICENCE" ]; then
-  LICENSE_HTML="<p class=\"center-text license\" id=\"content-license-$C_ID\">License: $C_LICENCE</p>"
+  LICENSE_HTML="<p class=\"center-text license\" id=\"content-license-$C_ID\"><strong>License:</strong> $C_LICENCE</p>"
 else
   LICENSE_HTML=""
 fi
 
 ACTIVE="/content" . /var/www/localhost/htdocs/cgi-bin/partials/template.sh <<HTML
-<section role="document" aria-labelledby="content-$C_ID" aria-describedby="content-date-$C_ID">
+<section role="article" aria-labelledby="content-$C_ID" aria-describedby="content-date-$C_ID content-license-$C_ID">
   <header>
-    <h1 id="content-$C_ID" class="center-text">$C_TITLE</h1>
-    <p class="center-text" id="content-date-$C_ID" datetime="$C_DATE" aria-label="Published on $C_DATE">$C_DATE</p>
+    <h1 id="content-$C_ID" class="center-text" tabindex="0">$C_TITLE</h1>
+    <p class="center-text" id="content-date-$C_ID" datetime="$C_DATE" aria-label="Published on $C_DATE">
+      <time datetime="$C_DATE">$C_DATE</time>
+    </p>
     $LICENSE_HTML
   </header>
-  <div class="article-content" aria-label="Content body">
-       <p>
-          $C_CONTENT
-       </p>
-  </div>
+  <article class="article-content" aria-label="Content body">
+    $C_CONTENT_SAFE
+  </article>
   <footer aria-label="Content footer">
-    <p><a href="/articles" aria-label="Back to content index">Back to articles</a></p>
+    <p><a href="/articles" aria-label="Back to articles index">&larr; Back to articles</a></p>
   </footer>
 </section>
 HTML
