@@ -138,7 +138,7 @@ ACTIVE="/articles" . /var/www/localhost/htdocs/cgi-bin/partials/template.sh <<HT
   <button type="submit">Delete selected</button>
 </div>
 <a href="/add">Add article</a>
-<a href="/tags/manage">Manage tags</a>
+<a href="/manage">Manage tags</a>
 <br><br>
 $nav
 </form>
