@@ -96,8 +96,7 @@ if [ "$PAGE" -gt 1 ]; then
     nav_parts="${nav_parts}<a href=\"/articles?page=$prev\">&lsaquo; Previous</a>"
 fi
 
-# Page number links (up to 7 for context)
-show_pages=7
+show_pages=10
 start_page=$((PAGE - show_pages/2))
 [ "$start_page" -lt 1 ] && start_page=1
 end_page=$((start_page + show_pages - 1))
