@@ -11,7 +11,6 @@ PAGE=$(sanitize "${PAGE:-1}")
 PER_PAGE=10
 OFFSET=$(( (PAGE - 1) * PER_PAGE ))
 
-# fetch articles for this page (id, title, date, tags as CSV)
 articles=$(sqlite3 -noheader -separator '|' "$DB" "
 SELECT a.id,
        a.title,
@@ -44,7 +43,7 @@ while IFS='|' read -r id title date tags; do
     d=$(sanitize "$date")
     tags_html=""
     if [ -n "$tags" ]; then
-        tags_html="<small class=\"tags\">$(echo "$tags" | awk -F', ' '{for (i=1;i<=NF;i++) printf "<a href=\"/tags?search=%s\" class=\"tag\">%s</a>%s", $i, $i, (i<NF?" ":"") }')</small>"
+        tags_html="<small class=\"tags\">$(echo "$tags" | awk -F', ' '{for (i=1;i<=NF;i++) printf "<a href=\"/tag?search=%s\" class=\"tag\">%s</a>%s", $i, $i, (i<NF?" ":"") }')</small>"
     fi
     if [ "$ADMIN" -eq 1 ]; then
         row="<label class=\"article-row\"><input type=\"checkbox\" name=\"id\" value=\"$id\"> <a href=\"/article?id=$id\">$t</a><span class=\"date\">$d</span>$tags_html</label>"
@@ -77,7 +76,7 @@ fi
 
 if [ "$ADMIN" -eq 1 ]; then
 ACTIVE="/articles" . /var/www/localhost/htdocs/cgi-bin/partials/template.sh <<HTML
-<form method="post" action="/articles/delete.sh">
+<form method="post" action="/delete">
 <input type="hidden" name="csrf" value="$CSRF_TOKEN" />
 <main class="index-grid">
   <div class="col">$col1</div>
@@ -87,6 +86,8 @@ ACTIVE="/articles" . /var/www/localhost/htdocs/cgi-bin/partials/template.sh <<HT
 <div class="center-text">
   <button type="submit">Delete selected</button>
 </div>
+<a href="/article/add">Add article</a>
+<a href="/tags/manage">Manage tags</a>
 <br><br>
 $nav
 </form>

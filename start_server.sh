@@ -19,19 +19,10 @@ CREATE TABLE articles (
     date TEXT NOT NULL,
     licence TEXT
 );
-INSERT INTO articles (id, title, content, date, licence) VALUES
-(1,'Hello World','Lorem ipsum dolor sit amet, consectetur adipiscing elit.Vivamus lacinia odio vitae vestibulum vestibulum.Cras venenatis euismod malesuada.Integer non libero at sapien facilisis tincidunt.Curabitur sit amet urna vitae neque facilisis bibendum.Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.Pellentesque habitant morbi tristique senectus et netus et malesuada fames ac turpis egestas.Vestibulum tortor quam, feugiat vitae, ultricies eget, tempor sit amet, ante.Donec eu libero sit amet quam egestas semper.Aenean ultricies mi vitae est.Mauris placerat eleifend leo.Quisque sit amet est et sapien ullamcorper pharetra.Vestibulum erat wisi, condimentum sed, commodo vitae, ornare sit amet, wisi.Nam dui mi, tincidunt quis, accumsan porttitor, facilisis luctus, metus.Phasellus ultrices nulla quis nibh.Quisque a lectus.Donec consectetuer ligula vulputate sem tristique cursus.Nullam dictum felis eu pede mollis pretium.Integer tincidunt.Cras dapibus.Vivamus elementum semper nisi.Aenean vulputate eleifend tellus.Aenean leo ligula, porttitor eu, consequat vitae, eleifend ac, enim.Aliquam lorem ante, dapibus in, viverra quis, feugiat a, tellus.Phasellus viverra nulla ut metus varius laoreet.Curabitur ullamcorper ultricies nisi.Nam eget dui.Etiam rhoncus.Maecenas tempus, tellus eget condimentum rhoncus, sem quam semper libero, sit amet adipiscing sem neque sed ipsum.Proin quam.Etiam ultrices.Suspendisse in justo eu magna luctus suscipit.Sed lectus.Integer euismod lacus luctus magna.Mauris ipsum.Nulla metus metus, ullamcorper vel, tincidunt sed, euismod in, nibh.Quisque volutpat condimentum velit.Class aptent taciti sociosqu ad litora torquent per conubia nostra, per inceptos himenaeos.','2025-09-11','CC-BY-4.0'),
-(2,'Second Post','Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.','2025-09-12','MIT'),
-(3,'Third Post','Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.','2025-09-13','GPL-3.0'),
-(4,'Fourth Post','Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.','2025-09-14','Apache-2.0'),
-(5,'Fifth Post','Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.','2025-09-15','CC0');
-
 CREATE TABLE tags (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     tag TEXT UNIQUE NOT NULL
 );
-INSERT INTO tags VALUES(1,'tech');
-INSERT INTO tags VALUES(2,'linux');
 CREATE TABLE article_tags (
     article_id INTEGER NOT NULL,
     tag_id INTEGER NOT NULL,
@@ -39,15 +30,11 @@ CREATE TABLE article_tags (
     FOREIGN KEY (article_id) REFERENCES articles(id) ON DELETE CASCADE,
     FOREIGN KEY (tag_id) REFERENCES tags(id) ON DELETE CASCADE
 );
-INSERT INTO article_tags VALUES(1,1);
-INSERT INTO article_tags VALUES(1,2);
 CREATE TABLE sessions (
     id TEXT PRIMARY KEY,
     created_at TEXT NOT NULL,
     expires_at TEXT NOT NULL
 );
-INSERT INTO sqlite_sequence VALUES('articles',1);
-INSERT INTO sqlite_sequence VALUES('tags',2);
 COMMIT;
 EOF
 fi
