@@ -54,7 +54,6 @@ LIMIT $PER_PAGE OFFSET $OFFSET;
 lines=$(printf '%s\n' "$articles" | awk 'NF{c++} END{print c+0}')
 half=$(( (lines + 1) / 2 ))
 
-# Admin/session logic
 ADMIN=0
 if validate_session; then
     ADMIN=1

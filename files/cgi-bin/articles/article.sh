@@ -1,8 +1,7 @@
 #!/bin/sh
-# Improved content_display.sh with simpler ID retrieval and finest practices
-
 . /var/www/localhost/htdocs/cgi-bin/partials/variables.sh
 . /var/www/localhost/htdocs/cgi-bin/partials/sanitize.sh
+. /var/www/localhost/htdocs/cgi-bin/partials/session.sh
 
 DB="${DB:-/var/www/localhost/db/database.db}"
 
@@ -32,10 +31,10 @@ IFS='|' read -r C_ID C_TITLE C_CONTENT C_DATE C_LICENCE <<EOF
 $row
 EOF
 
-C_TITLE=$(sanitize "${C_TITLE:-Untitled}")
+C_TITLE=$(sanitize_user_input "${C_TITLE:-Untitled}")
 C_DATE=$(sanitize "${C_DATE:-}")
-C_LICENCE=$(sanitize "${C_LICENCE:-}")
-C_CONTENT_SAFE=$(sanitize "${C_CONTENT:-}")
+C_LICENCE=$(sanitize_user_input "${C_LICENCE:-}")
+C_CONTENT_SAFE=$(sanitize_user_input "${C_CONTENT:-}")
 
 if [ -z "$C_CONTENT_SAFE" ]; then
   C_CONTENT_SAFE="<em class=\"empty-content\">(No content available for this article.)</em>"
@@ -45,6 +44,16 @@ if [ -n "$C_LICENCE" ]; then
   LICENSE_HTML="<p class=\"center-text license\" id=\"content-license-$C_ID\"><strong>License:</strong> $C_LICENCE</p>"
 else
   LICENSE_HTML=""
+fi
+
+ADMIN=0
+if validate_session; then
+    ADMIN=1
+fi
+
+EDIT_BUTTON=""
+if [ "$ADMIN" -eq 1 ]; then
+    EDIT_BUTTON="<a href=\"/edit?id=$ID\">Edit article</a>"
 fi
 
 ACTIVE="/content" . /var/www/localhost/htdocs/cgi-bin/partials/template.sh <<HTML
@@ -60,7 +69,10 @@ ACTIVE="/content" . /var/www/localhost/htdocs/cgi-bin/partials/template.sh <<HTM
     $C_CONTENT_SAFE
   </article>
   <footer aria-label="Content footer">
+    <br><br>
+    $EDIT_BUTTON
     <p><a href="/articles" aria-label="Back to articles index">&larr; Back to articles</a></p>
+    <br><br>
   </footer>
 </section>
 HTML

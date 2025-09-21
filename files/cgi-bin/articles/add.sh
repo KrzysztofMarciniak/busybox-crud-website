@@ -4,6 +4,7 @@
 . /var/www/localhost/htdocs/cgi-bin/partials/variables.sh
 . /var/www/localhost/htdocs/cgi-bin/partials/session.sh
 . /var/www/localhost/htdocs/cgi-bin/partials/csrf.sh
+. /var/www/localhost/htdocs/cgi-bin/partials/url_decode.sh
 
 # ----- admin check ----------------------------------------------------
 ADMIN=0
@@ -41,17 +42,26 @@ HTML
     exit 0
 fi
 
-# ----- POST: process submission ----------------------------------------
+# ----- POST: process submission ---------------------------------------
 read -r POST_DATA </dev/stdin
 for pair in $(printf '%s' "$POST_DATA" | tr '&' '\n'); do
     key=${pair%%=*}
     val=${pair#*=}
     case "$key" in
-        csrf)   CSRF_TOKEN=$(sanitize "$val") ;;
-        title)  TITLE=$(sanitize "$val") ;;
-        licence)LICENCE=$(sanitize "$val") ;;
-        content)CONTENT=$(sanitize "$val") ;;
-        tags)   TAGS_RAW=$(printf '%s' "$val") ;;
+        csrf)
+            CSRF_TOKEN=$(sanitize "$val") ;;  
+        title)
+            dec=$(url_decode "$val")
+            TITLE=$(sanitize_user_input "$dec") ;;
+        licence)
+            dec=$(url_decode "$val")
+            LICENCE=$(sanitize_user_input "$dec") ;;
+        content)
+            dec=$(url_decode "$val")
+            CONTENT=$(sanitize_user_input "$dec") ;;
+        tags)
+            dec=$(url_decode "$val")
+            TAGS_RAW=$(printf '%s' "$dec") ;;
     esac
 done
 
@@ -68,7 +78,7 @@ fi
 TODAY=$(date +%F)
 ARTICLE_ID=$(sqlite3 "$DB" "
 INSERT INTO articles (title, content, date, licence)
-VALUES ('$TITLE','$CONTENT','$TODAY','$LICENCE');
+VALUES ('$(sanitize_user_input "$TITLE")', '$(sanitize_user_input "$CONTENT")', '$TODAY', '$(sanitize_user_input "$LICENCE")');
 SELECT last_insert_rowid();
 ")
 
@@ -79,7 +89,7 @@ for tag_id in $TAG_IDS; do
     [ -z "$tag_id" ] && continue
     sqlite3 "$DB" "
     INSERT OR IGNORE INTO article_tags (article_id, tag_id)
-    VALUES ('$ARTICLE_ID','$tag_id');
+    VALUES ('$ARTICLE_ID', '$tag_id');
     "
 done
 
