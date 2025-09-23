@@ -2,24 +2,24 @@
 . /var/www/localhost/htdocs/cgi-bin/partials/variables.sh
 . /var/www/localhost/htdocs/cgi-bin/partials/sanitize.sh
 . /var/www/localhost/htdocs/cgi-bin/partials/session.sh
+. /var/www/localhost/htdocs/cgi-bin/redirect.sh
+. /var/www/localhost/htdocs/cgi-bin/partials/tags_for_article.sh
+. /var/www/localhost/htdocs/cgi-bin/partials/query.sh
 
 DB="${DB:-/var/www/localhost/db/database.db}"
 
 not_found() {
-  ACTIVE="/content" . /var/www/localhost/htdocs/cgi-bin/partials/template.sh <<HTML
-<main role="main" aria-labelledby="not-found" aria-live="polite">
-  <h1 id="not-found">Content not found</h1>
-  <p>The requested content could not be found.</p>
-  <p><a href="/articles" aria-label="Back to content index">&larr; Back to articles</a></p>
-</main>
-HTML
+echo "QUERY_STRING=$QUERY_STRING"
+echo "raw_id=$raw_id"
+echo "id: $ID"
+exit 0
+  redirect "/cgi-bin/error.sh?code=404"
   exit 0
 }
 
 [ -f "$DB" ] || not_found
 
-QUERY_STRING=$(sanitize "${QUERY_STRING:-}")
-ID=$(echo "$QUERY_STRING" | sed -n 's/.*id=\([0-9][0-9]*\).*/\1/p')
+ID=$(get_query_param "id" "$QUERY_STRING")
 case "$ID" in
   ''|*[!0-9]*) not_found ;;
 esac
@@ -46,6 +46,9 @@ else
   LICENSE_HTML=""
 fi
 
+TAGS_HTML=$(render_article_tags "$C_ID" '/tag?search=%s')
+[ -n "$TAGS_HTML" ] && TAGS_HTML="<p class=\"center-text\"><small class=\"tags\">${TAGS_HTML}</small></p>"
+
 ADMIN=0
 if validate_session; then
     ADMIN=1
@@ -64,15 +67,12 @@ ACTIVE="/content" . /var/www/localhost/htdocs/cgi-bin/partials/template.sh <<HTM
       <time datetime="$C_DATE">$C_DATE</time>
     </p>
     $LICENSE_HTML
+    $TAGS_HTML
   </header>
+
   <article class="article-content" aria-label="Content body">
     $C_CONTENT_SAFE
   </article>
   <footer aria-label="Content footer">
     <br><br>
     $EDIT_BUTTON
-    <p><a href="/articles" aria-label="Back to articles index">&larr; Back to articles</a></p>
-    <br><br>
-  </footer>
-</section>
-HTML

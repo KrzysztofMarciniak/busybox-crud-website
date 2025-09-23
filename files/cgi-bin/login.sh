@@ -47,6 +47,7 @@ if [ -n "$POST_DATA" ]; then
     password=$(printf '%b' "${password//%/\\x}")
     csrf_token=$(printf '%b' "${csrf_token//%/\\x}")
     password=$(sanitize "$password")
+    csrf_token=$(sanitize "$csrf_token")
 
     if ! validate_csrf_token "$csrf_token"; then
         ERROR_MSG='<p class="center-text">Invalid CSRF token.</p>'
