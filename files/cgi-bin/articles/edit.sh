@@ -1,44 +1,41 @@
 #!/bin/sh
 
 . /var/www/localhost/htdocs/cgi-bin/partials/sanitize.sh
-. /var/www/localhost/htdocs/cgi-bin/partials/variables.sh
 . /var/www/localhost/htdocs/cgi-bin/partials/session.sh
 . /var/www/localhost/htdocs/cgi-bin/partials/csrf.sh
 . /var/www/localhost/htdocs/cgi-bin/partials/url_decode.sh
+. /var/www/localhost/htdocs/cgi-bin/partials/query.sh
+. /var/www/localhost/htdocs/cgi-bin/redirect.sh
+. /var/www/localhost/htdocs/cgi-bin/partials/tags_for_article.sh
 
-# ----- admin check ----------------------------------------------------
 ADMIN=0
 if validate_session; then ADMIN=1; fi
 if [ "$ADMIN" -ne 1 ]; then
-    printf "Status: 403 Forbidden\r\nContent-Type: text/plain\r\n\r\nAdmin access required.\n"
+    redirect "/404"
     exit 0
 fi
 
-# ----- GET: show edit form --------------------------------------------
-if [ "$REQUEST_METHOD" = "GET" ]; then
-    # Sanitize QUERY_STRING and extract the id parameter
-    QUERY_STRING=$(sanitize "${QUERY_STRING:-}")
-    ARTICLE_ID=$(echo "$QUERY_STRING" | sed -n 's/.*id=\([0-9][0-9]*\).*/\1/p')
+DB="${DB:-/var/www/localhost/db/database.db}"
 
-    # Validate ARTICLE_ID
+if [ "$REQUEST_METHOD" = "GET" ]; then
+    ARTICLE_ID=$(get_query_param "id" "$QUERY_STRING")
     case "$ARTICLE_ID" in
         ''|*[!0-9]*)
-            printf "Status: 404 Not Found\r\nContent-Type: text/plain\r\n\r\nArticle not found.\n"
+            redirect "/404"
             exit 1
             ;;
     esac
 
-    # Fetch article details
     ARTICLE=$(sqlite3 "$DB" "
-    SELECT title, content, licence, IFNULL(GROUP_CONCAT(tag_id, ','), '')
-    FROM articles
-    LEFT JOIN article_tags ON articles.id = article_tags.article_id
-    WHERE articles.id = '$ARTICLE_ID'
-    GROUP BY articles.id;
+        SELECT title, content, licence, IFNULL(GROUP_CONCAT(tag_id, ','), '')
+        FROM articles
+        LEFT JOIN article_tags ON articles.id = article_tags.article_id
+        WHERE articles.id = '$ARTICLE_ID'
+        GROUP BY articles.id;
     ")
 
     if [ -z "$ARTICLE" ]; then
-        printf "Status: 404 Not Found\r\nContent-Type: text/plain\r\n\r\nArticle not found.\n"
+        redirect "/404"
         exit 1
     fi
 
@@ -47,21 +44,22 @@ if [ "$REQUEST_METHOD" = "GET" ]; then
     LICENCE=$(sanitize_user_input "$(printf '%s' "$ARTICLE" | awk -F'|' '{print $3}')")
     TAG_IDS=$(sanitize "$(printf '%s' "$ARTICLE" | awk -F'|' '{print $4}')")
 
-    # Generate tag options with pre-selected tags
     TAG_OPTIONS=$(sqlite3 "$DB" "SELECT id, tag FROM tags ORDER BY tag ASC;" |
         while IFS='|' read -r t_id t_name; do
-            t_id_sanitized=$(sanitize "$t_id")
-            t_name_sanitized=$(sanitize "$t_name")
-            if printf '%s' "$TAG_IDS" | grep -q "\b$t_id_sanitized\b"; then
-                printf '<option value="%s" selected>%s</option>\n' "$t_id_sanitized" "$t_name_sanitized"
-            else
-                printf '<option value="%s">%s</option>\n' "$t_id_sanitized" "$t_name_sanitized"
-            fi
+            t_id_s=$(sanitize "$t_id")
+            t_name_s=$(sanitize "$t_name")
+            case ",$TAG_IDS," in
+                *",$t_id_s,"*) selected=" selected" ;;
+                *) selected="" ;;
+            esac
+            printf '<option value="%s"%s>%s</option>\n' "$t_id_s" "$selected" "$t_name_s"
         done)
 
     CSRF_TOKEN=$(generate_csrf_token)
 
     ACTIVE="/edit" . /var/www/localhost/htdocs/cgi-bin/partials/template.sh <<HTML
+Content-Type: text/html
+
 <form method="post" action="/edit">
   <input type="hidden" name="csrf" value="$CSRF_TOKEN" />
   <input type="hidden" name="id" value="$ARTICLE_ID" />
@@ -81,54 +79,54 @@ HTML
     exit 0
 fi
 
-# ----- POST: process submission ---------------------------------------
 if [ "$REQUEST_METHOD" = "POST" ]; then
     read -r POST_DATA </dev/stdin
-for pair in $(printf '%s' "$POST_DATA" | tr '&' '\n'); do
-    key=${pair%%=*}
-    val=${pair#*=}
-    case "$key" in
-        csrf)
-            CSRF_TOKEN=$(sanitize "$val") ;;
-        id)
-            ARTICLE_ID=$(sanitize "$val") ;;
-        title)
-            dec=$(url_decode "$val")
-            TITLE=$(sanitize_user_input "$dec") ;;
-        licence)
-            dec=$(url_decode "$val")
-            LICENCE=$(sanitize_user_input "$dec") ;;
-        content)
-            dec=$(url_decode "$val")
-            CONTENT=$(sanitize_user_input "$dec") ;;
-        tags)
-            dec=$(url_decode "$val")
-            TAGS_RAW=$(printf '%s' "$dec") ;;
-    esac
-done
+
+    CSRF_TOKEN=""
+    ARTICLE_ID=""
+    TITLE=""
+    LICENCE=""
+    CONTENT=""
+    TAGS_RAW=""
+
+    IFS='&'
+    for pair in $POST_DATA; do
+        key=$(printf '%s' "$pair" | cut -d= -f1)
+        val=$(printf '%s' "$pair" | cut -d= -f2-)
+        val=$(url_decode "$val")
+
+        case "$key" in
+            csrf) CSRF_TOKEN=$(sanitize "$val") ;;
+            id) ARTICLE_ID=$(sanitize "$val") ;;
+            title) TITLE=$(sanitize_user_input "$val") ;;
+            licence) LICENCE=$(sanitize_user_input "$val") ;;
+            content) CONTENT=$(sanitize_user_input "$val") ;;
+            tags) TAGS_RAW="${TAGS_RAW:+$TAGS_RAW }$(sanitize "$val")" ;;
+        esac
+    done
+    unset IFS
 
     if ! validate_csrf_token "$CSRF_TOKEN"; then
-        printf "Status: 403 Forbidden\r\nContent-Type: text/plain\r\n\r\nInvalid CSRF token.\n"
+        redirect "/404"
         exit 0
     fi
 
     if [ -z "$ARTICLE_ID" ] || [ -z "$TITLE" ] || [ -z "$CONTENT" ]; then
-        printf "Status: 400 Bad Request\r\nContent-Type: text/plain\r\n\r\nArticle ID, title, and content are required.\n"
+        redirect "/404"
         exit 0
     fi
 
-    # Update the article
     sqlite3 "$DB" "
-    UPDATE articles
-    SET title = '$(sanitize_user_input "$TITLE")', content = '$(sanitize_user_input "$CONTENT")', licence = '$(sanitize_user_input "$LICENCE")'
-    WHERE id = '$ARTICLE_ID';
+        UPDATE articles
+        SET title = '$(sanitize_user_input "$TITLE")',
+            content = '$(sanitize_user_input "$CONTENT")',
+            licence = '$(sanitize_user_input "$LICENCE")'
+        WHERE id = '$ARTICLE_ID';
     "
 
-    # Clear existing tags and insert new ones
     sqlite3 "$DB" "DELETE FROM article_tags WHERE article_id = '$ARTICLE_ID';"
-    TAG_IDS=$(printf '%s' "$TAGS_RAW" | tr '&' ' ')
-    for tag_id in $TAG_IDS; do
-        tag_id=$(sanitize "$tag_id")
+
+    for tag_id in $TAGS_RAW; do
         [ -z "$tag_id" ] && continue
         sqlite3 "$DB" "
         INSERT INTO article_tags (article_id, tag_id)
@@ -136,6 +134,7 @@ done
         "
     done
 
-    printf "Status: 303 See Other\r\nLocation: /article?id=$ARTICLE_ID\r\n\r\n"
+    redirect "/article?id=$ARTICLE_ID"
     exit 0
 fi
+
