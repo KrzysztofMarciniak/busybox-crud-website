@@ -13,7 +13,7 @@ cat <<HTML
   </p>
   <p>
     code licensed under <a href="https://www.gnu.org/licenses/agpl-3.0.html">AGPL-3.0</a> |
-    <a href="https://github.com/KrzysztofMarciniak/website">source</a>
+    <a href="https://github.com/KrzysztofMarciniak/busybox-crud-website">source</a>
   </p>
   <p>js-free, accessible, high contrast & fast</p>
   <p><a href="$TOR_FOOTER">tor</a> / <a href="$I2P_FOOTER">i2p</a></p>
