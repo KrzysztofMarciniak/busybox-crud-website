@@ -15,13 +15,16 @@ Built with BusyBox’s ash shell and core utilities—`grep`, `awk`, `echo`, and
 
 ```bash
 # Clone the repository
-git clone https://github.com/KrzysztofMarciniak/website
-cd website
+git clone https://github.com/KrzysztofMarciniak/website;
+cd website;
 
-# Make the startup script executable
-chmod +x ./start_server.sh
+# Create your admin password
+chmod +x ./create_password.sh ; ./create_password.sh;
+# modify static text
+vi files/cgi-bin/partials/variables.sh;
 
 # Start the server
-./start_server.sh
+chmod +x ./start_server.sh; ./start_server.sh
+
 # Then open your browser at http://localhost:80
 
