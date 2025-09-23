@@ -15,7 +15,7 @@ Built with BusyBox’s ash shell and core utilities—`grep`, `awk`, `echo`, and
 
 ```bash
 # Clone the repository
-git clone https://github.com/KrzysztofMarciniak/website;
+git clone https://github.com/KrzysztofMarciniak/busybox-crud-website;
 cd website;
 
 # Create your admin password
