@@ -9,9 +9,6 @@
 DB="${DB:-/var/www/localhost/db/database.db}"
 
 not_found() {
-echo "QUERY_STRING=$QUERY_STRING"
-echo "raw_id=$raw_id"
-echo "id: $ID"
 exit 0
   redirect "/cgi-bin/error.sh?code=404"
   exit 0
