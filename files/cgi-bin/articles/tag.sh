@@ -1,6 +1,5 @@
 #!/bin/sh
 
-# Source partials
 . /var/www/localhost/htdocs/cgi-bin/partials/variables.sh
 . /var/www/localhost/htdocs/cgi-bin/partials/sanitize.sh
 . /var/www/localhost/htdocs/cgi-bin/partials/session.sh
@@ -10,6 +9,7 @@
 . /var/www/localhost/htdocs/cgi-bin/partials/html_escape.sh
 . /var/www/localhost/htdocs/cgi-bin/partials/url_encode.sh
 . /var/www/localhost/htdocs/cgi-bin/partials/pagination.sh
+. /var/www/localhost/htdocs/cgi-bin/partials/tags_for_article.sh
 
 DB="${DB:-/var/www/localhost/db/database.db}"
 PER_PAGE=10
@@ -23,21 +23,19 @@ SEARCH=$(get_query_param "search" "$QUERY_STRING")
 }
 
 PAGE=$(get_query_param "page" "$QUERY_STRING")
-case "$PAGE" in
-    ''|*[!0-9]*) PAGE=1 ;;
-esac
+case "$PAGE" in ''|*[!0-9]*|0) PAGE=1 ;; esac
 
 TAG_SQL=$(printf '%s' "$SEARCH" | sed "s/'/''/g")
 OFFSET=$(( (PAGE - 1) * PER_PAGE ))
 
 articles=$(sqlite3 -noheader -separator "$SEP" "$DB" "
-SELECT a.id, a.title, a.date,
-       IFNULL(GROUP_CONCAT(t.tag, ', '), '')
+SELECT a.id, a.title, a.date
 FROM articles a
-JOIN article_tags at ON a.id=at.article_id
-JOIN tags t ON at.tag_id=t.id
-WHERE t.tag LIKE '%$TAG_SQL%'
-GROUP BY a.id
+WHERE EXISTS (
+  SELECT 1 FROM article_tags at
+  JOIN tags t ON at.tag_id = t.id
+  WHERE at.article_id = a.id AND t.tag LIKE '%$TAG_SQL%'
+)
 ORDER BY a.date DESC
 LIMIT $PER_PAGE OFFSET $OFFSET;
 ")
@@ -61,16 +59,12 @@ col1=""
 col2=""
 i=0
 
-while IFS="$SEP" read -r id title date tags; do
+while IFS="$SEP" read -r id title date; do
     [ -z "$id" ] && continue
     i=$((i+1))
     t=$(html_escape "$(sanitize "$title")")
     d=$(html_escape "$(sanitize "$date")")
-    tags_html=""
-    if [ -n "$tags" ]; then
-        tags_html="<small class=\"tags\">$(printf '%s' "$tags" | awk -F', ' \
-          '{for (i=1;i<=NF;i++) printf \"<a href=\\\"/tag?search=%s&amp;page=1\\\" class=\\\"tag\\\">%s</a>%s\", $i, $i, (i<NF?\" \":\"\") }')</small>"
-    fi
+    tags_html=$(render_article_tags "$id")
     row="<div class=\"article-row\"><a href=\"/article?id=$id\">$t</a><span class=\"date\">$d</span>$tags_html</div>"
     if [ "$i" -le "$half" ]; then
         col1="${col1}${row}"

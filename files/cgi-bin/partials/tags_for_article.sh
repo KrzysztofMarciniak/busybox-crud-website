@@ -1,14 +1,17 @@
 #!/bin/sh
 
+. /var/www/localhost/htdocs/cgi-bin/partials/html_escape.sh
+. /var/www/localhost/htdocs/cgi-bin/partials/url_encode.sh
+
 get_article_tags() {
     local article_id="$1"
     [ -z "$article_id" ] && return 1
-    sqlite3 -noheader -separator '|' "$DB" \
-      "SELECT t.id, t.tag
-       FROM tags t
-       JOIN article_tags at ON t.id = at.tag_id
-       WHERE at.article_id = $(printf '%d' "$article_id")
-       ORDER BY t.tag COLLATE NOCASE;"
+    sqlite3 -noheader -separator '|' "$DB" "
+    SELECT t.id, t.tag
+    FROM tags t
+    JOIN article_tags at ON t.id = at.tag_id
+    WHERE at.article_id = $(printf '%d' "$article_id")
+    ORDER BY t.tag COLLATE NOCASE;"
 }
 
 render_article_tags() {
@@ -18,7 +21,7 @@ render_article_tags() {
     local out=""
     while IFS='|' read -r id tag; do
         [ -z "$id" ] && continue
-        tag=$(printf '%s' "$tag" | sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g')
+        tag=$(html_escape "$tag")
         if [ "$first" -eq 1 ]; then
             first=0
         else
@@ -27,8 +30,7 @@ render_article_tags() {
         if printf '%s' "$template" | grep -q '%d'; then
             url=$(printf "$template" "$id")
         else
-            enc_tag=$(printf '%s' "$tag" | sed -e 's/ /+/g' -e 's/"/%22/g' -e "s/'/%27/g" -e 's/&/%26/g' -e 's/:/%3A/g' -e 's/=/%3D/g' -e 's/?/%3F/g')
-            url=$(printf "$template" "$enc_tag")
+            url=$(printf "$template" "$(url_encode "$tag")")
         fi
         out="${out}<a href=\"${url}\" class=\"tag\">${tag}</a>"
     done <<EOF
