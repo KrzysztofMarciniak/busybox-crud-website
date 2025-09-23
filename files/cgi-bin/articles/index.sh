@@ -6,11 +6,11 @@
 . /var/www/localhost/htdocs/cgi-bin/partials/csrf.sh
 . /var/www/localhost/htdocs/cgi-bin/partials/query.sh
 . /var/www/localhost/htdocs/cgi-bin/partials/tags_for_article.sh
+. /var/www/localhost/htdocs/cgi-bin/partials/pagination.sh
 
 DB="${DB:-/var/www/localhost/db/database.db}"
 
-raw_page=$(get_query_param "page" "$QUERY_STRING")
-PAGE=$(sanitize "${raw_page:-1}")
+PAGE=$(get_query_param "page" "$QUERY_STRING")
 case "$PAGE" in
     ''|*[!0-9]*) PAGE=1 ;;
 esac
@@ -68,40 +68,9 @@ done <<EOF
 $articles
 EOF
 
-nav_parts=""
-if [ "$PAGE" -gt 1 ]; then
-    nav_parts="${nav_parts}<a href=\"/articles?page=1\">&laquo; First</a> | "
-    prev=$((PAGE - 1))
-    nav_parts="${nav_parts}<a href=\"/articles?page=$prev\">&lsaquo; Previous</a>"
-fi
+render_pagination "/articles" "page" "" "$PAGE" "$total_pages" 10
 
-show_pages=10
-start_page=$((PAGE - show_pages/2))
-[ "$start_page" -lt 1 ] && start_page=1
-end_page=$((start_page + show_pages - 1))
-[ "$end_page" -gt "$total_pages" ] && end_page=$total_pages
-
-if [ "$start_page" -lt "$PAGE" ] && [ "$total_pages" -gt 1 ]; then
-    nav_parts="${nav_parts} | "
-fi
-
-for p in $(seq "$start_page" "$end_page"); do
-    if [ "$p" -eq "$PAGE" ]; then
-        nav_parts="${nav_parts}<span class=\"active-page\">$p</span>"
-    else
-        nav_parts="${nav_parts}<a href=\"/articles?page=$p\">$p</a>"
-    fi
-    [ "$p" -lt "$end_page" ] && nav_parts="${nav_parts} "
-done
-
-if [ "$PAGE" -lt "$total_pages" ]; then
-    nav_parts="${nav_parts} | "
-    next=$((PAGE + 1))
-    nav_parts="${nav_parts}<a href=\"/articles?page=$next\">Next &rsaquo;</a> | "
-    nav_parts="${nav_parts}<a href=\"/articles?page=$total_pages\">Last &raquo;</a>"
-fi
-
-[ -n "$nav_parts" ] && nav="<div class=\"pagination\">${nav_parts}</div>"
+nav="$PAGINATION_HTML"
 
 if [ "$ADMIN" -eq 1 ]; then
 ACTIVE="/articles" . /var/www/localhost/htdocs/cgi-bin/partials/template.sh <<HTML
@@ -122,6 +91,7 @@ $nav
 </form>
 HTML
 else
+
 ACTIVE="/articles" . /var/www/localhost/htdocs/cgi-bin/partials/template.sh <<HTML
 <main class="index-grid" aria-label="Articles">
   <div class="col" aria-label="Left column">$col1</div>
