@@ -5,10 +5,11 @@
 . /var/www/localhost/htdocs/cgi-bin/partials/session.sh
 . /var/www/localhost/htdocs/cgi-bin/partials/csrf.sh
 . /var/www/localhost/htdocs/cgi-bin/partials/url_decode.sh
+. /var/www/localhost/htdocs/cgi-bin/partials/pagination.sh
+. /var/www/localhost/htdocs/cgi-bin/partials/query.sh
 
 DB="${DB:-/var/www/localhost/db/database.db}"
 PER_PAGE=20
-SEP=$'\x1F'
 
 # Check admin session
 if ! validate_session; then
@@ -17,16 +18,21 @@ if ! validate_session; then
 fi
 
 # Parse page number
-PAGE=1
-for kv in $(printf '%s' "${QUERY_STRING:-}" | tr '&' ' '); do
-    case "$kv" in
-        page=*) v=${kv#page=} ; PAGE=$(sanitize "$v") ;;
-    esac
-done
-case "$PAGE" in ''|*[!0-9]*|0) PAGE=1 ;; esac
+PAGE=$(get_query_param "page" "$QUERY_STRING")
+case "$PAGE" in
+    ''|*[!0-9]*|0) PAGE=1 ;;
+esac
+
+total_tags=$(sqlite3 -noheader "$DB" "SELECT COUNT(*) FROM tags;")
+total_pages=$(( (total_tags + PER_PAGE - 1) / PER_PAGE ))
+[ "$total_pages" -lt 1 ] && total_pages=1
+
+[ "$PAGE" -gt "$total_pages" ] && PAGE="$total_pages"
+[ "$PAGE" -lt 1 ] && PAGE=1
+
 OFFSET=$(( (PAGE - 1) * PER_PAGE ))
 
-# Handle tag actions (POST)
+# Handle POST actions
 if [ "$REQUEST_METHOD" = "POST" ]; then
     read -r POST_DATA </dev/stdin
     for pair in $(printf '%s' "$POST_DATA" | tr '&' '\n'); do
@@ -34,14 +40,10 @@ if [ "$REQUEST_METHOD" = "POST" ]; then
         val=${pair#*=}
         dec=$(url_decode "$val")
         case "$key" in
-            csrf)
-                CSRF_TOKEN=$(sanitize "$dec") ;;
-            action)
-                ACTION=$(sanitize "$dec") ;;
-            tag)
-                TAG=$(sanitize_user_input "$dec") ;;
-            id)
-                TAG_ID=$(sanitize "$dec") ;;
+            csrf) CSRF_TOKEN=$(sanitize "$dec") ;;
+            action) ACTION=$(sanitize "$dec") ;;
+            tag) TAG=$(sanitize_user_input "$dec") ;;
+            id) TAG_ID=$(sanitize "$dec") ;;
         esac
     done
 
@@ -66,15 +68,10 @@ if [ "$REQUEST_METHOD" = "POST" ]; then
     exit 0
 fi
 
-# CSRF token
+# CSRF token for forms
 CSRF_TOKEN=$(generate_csrf_token)
 
-# Get total count and calculate pages
-total_tags=$(sqlite3 -noheader "$DB" "SELECT COUNT(*) FROM tags;")
-[ -z "$total_tags" ] && total_tags=0
-total_pages=$(( (total_tags + PER_PAGE - 1) / PER_PAGE ))
-
-# Retrieve paginated tags
+# Fetch tags for current page
 TAGS=$(sqlite3 -noheader -separator '|' "$DB" <<SQL
 SELECT id, tag FROM tags
 ORDER BY tag COLLATE NOCASE ASC
@@ -82,7 +79,6 @@ LIMIT $PER_PAGE OFFSET $OFFSET;
 SQL
 )
 
-# Generate HTML form rows
 rows=""
 while IFS='|' read -r ID TAG; do
     [ -z "$ID" ] && continue
@@ -112,29 +108,12 @@ done <<EOF
 $TAGS
 EOF
 
-# Pagination nav
-nav=""
-if [ "$PAGE" -gt 1 ]; then
-    prev=$((PAGE - 1))
-    nav="$nav <a href=\"/manage?page=1\">&laquo; First</a> <a href=\"/manage?page=$prev\">&lsaquo; Prev</a>"
-fi
-
-for p in $(seq 1 "$total_pages"); do
-    if [ "$p" -eq "$PAGE" ]; then
-        nav="$nav <span class=\"active-page\">$p</span>"
-    else
-        nav="$nav <a href=\"/manage?page=$p\">$p</a>"
-    fi
-done
-
-if [ "$PAGE" -lt "$total_pages" ]; then
-    next=$((PAGE + 1))
-    nav="$nav <a href=\"/manage?page=$next\">Next &rsaquo;</a> <a href=\"/manage?page=$total_pages\">Last &raquo;</a>"
-fi
-
+# Use pagination.sh partial here
+render_pagination "/manage" "page" "" "$PAGE" "$total_pages" 10
+nav="$PAGINATION_HTML"
 [ -n "$nav" ] && nav="<div class=\"pagination\">$nav</div>"
 
-# Output HTML using template
+# Output HTML template
 ACTIVE="/manage" . /var/www/localhost/htdocs/cgi-bin/partials/template.sh <<HTML
 <h2>Manage Tags</h2>
 
@@ -158,3 +137,4 @@ ACTIVE="/manage" . /var/www/localhost/htdocs/cgi-bin/partials/template.sh <<HTML
 $nav
 <br><br>
 HTML
+
