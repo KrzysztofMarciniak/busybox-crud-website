@@ -26,5 +26,6 @@ vi files/cgi-bin/partials/variables.sh;
 # Start the server
 chmod +x ./start_server.sh; ./start_server.sh
 
-# Then open your browser at http://localhost:80
+# Then open your browser at http://localhost:80/login
+
 
