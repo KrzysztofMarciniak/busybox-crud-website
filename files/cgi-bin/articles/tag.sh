@@ -5,41 +5,28 @@
 . /var/www/localhost/htdocs/cgi-bin/partials/sanitize.sh
 . /var/www/localhost/htdocs/cgi-bin/partials/session.sh
 . /var/www/localhost/htdocs/cgi-bin/partials/csrf.sh
+. /var/www/localhost/htdocs/cgi-bin/redirect.sh
+. /var/www/localhost/htdocs/cgi-bin/partials/query.sh
 
 DB="${DB:-/var/www/localhost/db/database.db}"
 PER_PAGE=10
 SEP=$'\x1F'
 
-# Helper: GET query param by name
-get_query_param() {
-    # Usage: get_query_param "name" "$QUERY_STRING"
-    key="$1"
-    qs="$2"
-    printf "%s\n" "$qs" | tr '&' '\n' | awk -F= -v k="$key" '$1==k{print $2; exit}'
-}
-
-# Parse and sanitize search + page
-raw_search=$(get_query_param "search" "$QUERY_STRING")
-SEARCH=$(sanitize "$raw_search")
+SEARCH=$(get_query_param "search" "$QUERY_STRING")
 
 [ -z "$SEARCH" ] && {
-    echo "Status: 303 See Other"
-    echo "Location: /tags"
-    echo ""
+    redirect "/tags"
     exit 0
 }
 
-raw_page=$(get_query_param "page" "$QUERY_STRING")
-PAGE=$(sanitize "${raw_page:-1}")
+PAGE=$(get_query_param "page" "$QUERY_STRING")
 case "$PAGE" in
     ''|*[!0-9]*) PAGE=1 ;;
 esac
 
-# SQL escape for tag search
 TAG_SQL=$(printf '%s' "$SEARCH" | sed "s/'/''/g")
 OFFSET=$(( (PAGE - 1) * PER_PAGE ))
 
-# Fetch matching articles with tags
 articles=$(sqlite3 -noheader -separator "$SEP" "$DB" "
 SELECT a.id, a.title, a.date,
        IFNULL(GROUP_CONCAT(t.tag, ', '), '')
